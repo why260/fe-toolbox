@@ -66,12 +66,12 @@ fe-toolbox/
 └── README.md
 ```
 
-## 快速开始（Docker Compose）
+## 快速开始
 
-确保已安装 Docker 和 Docker Compose，然后执行：
+### 方式一：Docker Compose（推荐，零配置）
 
 ```bash
-git clone https://github.com/your-username/fe-toolbox.git
+git clone https://github.com/why260/fe-toolbox.git
 cd fe-toolbox
 docker compose up -d
 ```
@@ -80,12 +80,11 @@ docker compose up -d
 
 - 前端页面：http://localhost
 - 后端 API：http://localhost:8080/api
+- H2 数据库控制台：http://localhost:8080/h2-console
 
-默认 MySQL 端口映射为 `3307`（避免与本地 MySQL 冲突）。
+### 方式二：本地开发
 
-## 本地开发
-
-### 前端
+**前端**（需要 Node.js 18+）：
 
 ```bash
 cd frontend
@@ -93,34 +92,26 @@ npm install
 npm run dev
 ```
 
-开发服务器运行在 http://localhost:5173，已配置 API 代理转发到后端 8080 端口。
+访问 http://localhost:5173，已配置 API 代理到后端。
 
-### 后端
+**后端**（需要 Java 17+ + Maven）：
 
-确保本地 MySQL 已运行，并创建数据库 `fe_toolbox`：
-
-```sql
-CREATE DATABASE IF NOT EXISTS fe_toolbox DEFAULT CHARACTER SET utf8mb4;
-```
-
-然后启动 Spring Boot：
+无需 MySQL，默认使用 H2 内嵌数据库：
 
 ```bash
 cd backend
-./mvnw spring-boot:run
+mvn spring-boot:run -Dspring-boot.run.profiles=dev
 ```
 
-应用启动时 MyBatis-Plus 会自动建表。
+如需使用 MySQL，修改 `application.yml` 中数据库配置后，去掉 `-Dspring-boot.run.profiles=dev` 启动。
 
 ### 环境变量
 
-后端可通过环境变量覆盖数据库配置：
-
 | 变量 | 默认值 | 说明 |
 |------|--------|------|
-| `SPRING_DATASOURCE_URL` | `jdbc:mysql://localhost:3306/fe_toolbox` | 数据库连接 |
+| `SPRING_DATASOURCE_URL` | `jdbc:mysql://localhost:3306/fe_toolbox` | 数据库连接（MySQL 模式） |
 | `SPRING_DATASOURCE_USERNAME` | `root` | 数据库用户名 |
-| `SPRING_DATASOURCE_PASSWORD` | `root123` | 数据库密码 |
+| `SPRING_DATASOURCE_PASSWORD` | `password` | 数据库密码 |
 
 ## API 文档
 
@@ -128,7 +119,7 @@ cd backend
 
 | 方法 | 路径 | 说明 |
 |------|------|------|
-| POST | `/api/auth/register` | 注册 `{username, email, password}` |
+| POST | `/api/auth/register` | 注册 `{username, password}` |
 | POST | `/api/auth/login` | 登录 `{username, password}` |
 
 ### 用户接口（需 Authorization: Bearer \<token\>）
